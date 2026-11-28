@@ -65,12 +65,18 @@ document.querySelectorAll(".cmd .copy").forEach((btn) => {
   });
 });
 
-// Until the recording is there, show the placeholder instead of an empty player.
+// The screenshot stands in until the recording is there. When media/kfs.mp4
+// can play, hide the screenshot and show the video in its place.
 (function () {
   const video = document.getElementById("demo");
-  const placeholder = document.getElementById("demo-placeholder");
-  if (!video || !placeholder) return;
-  const missing = () => { video.classList.add("missing"); placeholder.classList.add("on"); };
-  video.addEventListener("error", missing);
-  if (video.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) missing();
+  const shot = document.getElementById("demo-shot");
+  if (!video || !shot) return;
+  const takeOver = () => {
+    shot.style.display = "none";
+    video.classList.add("on");
+  };
+  video.addEventListener("canplay", takeOver);
+  // No recording yet: keep the screenshot, drop the broken video quietly.
+  video.addEventListener("error", () => video.remove());
+  if (video.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) video.remove();
 })();

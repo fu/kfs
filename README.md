@@ -2,6 +2,8 @@
 
 One namespace, everything in it, live — like `kubectl get -w`, all linked up.
 
+![kfs showing one Kubernetes namespace live: gitops apps, deployments, replicasets, pods with CPU and memory, services, ingress routes, configmaps, claims and volumes, and a change log along the bottom](website/kfs-shot-1.jpg)
+
 kfs shows a namespace on one page that updates in place: the GitOps apps that
 deploy it, its deployments, replicasets, pods (with CPU/MEM), services,
 ingress routes, configmaps, volumes and secrets, with a change log of

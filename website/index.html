@@ -136,25 +136,13 @@ _/     .      \/     /   \      \
       <div class="col-lg-6">
         <div class="screen-wrap">
           <figure class="screen">
-            <figcaption><span>kfs -n shop</span><span class="dim">live</span></figcaption>
-            <!-- VIDEO: drop the recording at media/kfs.mp4 (and optionally media/kfs-poster.png). -->
-            <video id="demo" src="media/kfs.mp4" poster="media/kfs-poster.png" autoplay muted loop playsinline></video>
-            <div class="placeholder" id="demo-placeholder">
-<pre>
- kfs | ctx dev | ns shop | filter app=web
-|gitops
->1  o  o  web     shop  o main-app
-:
-|deployments
-o1  web   3/3   3   3  o  web:1.4.2
-.
-|pods
-o1  web-7d4b9c6f5-x2k8q  1/1  o  3m
-o2  web-7d4b9c6f5-pq9vz  1/1  o  3m
-:
-+ changes (42) ===   --   .   == ---</pre>
-              <p>The recording goes here<span class="cursor">_</span></p>
-            </div>
+            <figcaption><span>kfs -n das-asoziale-netzwerk</span><span class="dim">live</span></figcaption>
+            <!-- The screenshot stands in until the recording is there. Drop the
+                 recording at media/kfs.mp4 and it takes over automatically
+                 (site.js swaps it in once the video can play). -->
+            <img id="demo-shot" class="shot" src="kfs-shot-1.jpg" width="1287" height="847"
+                 alt="kfs showing one Kubernetes namespace live: gitops, deployments, replicasets, pods with CPU and memory, services, ingress routes, configmaps, claims and volumes, and a change log along the bottom.">
+            <video id="demo" src="media/kfs.mp4" poster="kfs-shot-1.jpg" autoplay muted loop playsinline></video>
           </figure>
           <p class="caption">Select a row: what it touches lights up. The frame round the change log is time &mdash; changes travel round it.</p>
         </div>
