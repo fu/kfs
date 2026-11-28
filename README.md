@@ -1,6 +1,6 @@
 # kfs
 
-One namespace, everything in it, live — like `kubectl get -w`, all linked up.
+One namespace, everything in it, live — like `kubectl get -w`, all linked up and the logs.
 
 ![kfs showing one Kubernetes namespace live: gitops apps, deployments, replicasets, pods with CPU and memory, services, ingress routes, configmaps, claims and volumes, and a change log along the bottom](website/kfs-shot-1.jpg)
 
@@ -27,9 +27,9 @@ The install script takes `KFS_VERSION=v0.5.2` and `KFS_INSTALL_DIR=…`.
 
 ```bash
 kfs                         # the current namespace
-kfs -n shop                 # namespace shop
-kfs -n shop -l app=web      # only one app in it
-kfs -n shop --once          # print the resources once and exit
+kfs -n das-asoziale-netzwerk                 # namespace das-asoziale-netzwerk
+kfs -n das-asoziale-netzwerk -l app=web      # only one app in it
+kfs -n das-asoziale-netzwerk --once          # print the resources once and exit
 kfs --refresh 2s            # metrics poll interval (default 5s)
 ```
 
