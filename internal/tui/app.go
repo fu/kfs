@@ -111,6 +111,10 @@ type model struct {
 
 	listed   []resources.Ref
 	listedAt time.Time
+
+	selSection   string            // last section the cursor was in, to spot a switch
+	dissolveTick uint64            // bumps to redraw a dissolve a section was left on
+	dissolves    map[string]uint64 // per-section dissolve seed, stable until left
 }
 
 // Run shows the page and blocks until the user quits.

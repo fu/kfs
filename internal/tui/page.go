@@ -176,13 +176,13 @@ func (m *model) commandItems() []string {
 	add := func(as []action, key lipgloss.Color) {
 		for _, a := range as {
 			if a.hint != "" {
-				out = append(out, marked(a.hint, plain, key))
+				out = append(out, marked(a.hint, command, key))
 			}
 		}
 	}
 	add(own, commandKey)
 	add(every, globalKey)
-	return append(out, marked("[`] sort", plain, globalKey))
+	return append(out, marked("[`] sort", command, globalKey))
 }
 
 // commandHint shows a command with its key: the key's letter in the name
@@ -393,6 +393,26 @@ func (m *model) sectionStatus(k resources.Resource) []string {
 	return items
 }
 
+// sectionScroll is the page's scroll for the selected section's frame: it
+// keeps the selected row within a window of body lines over n lines, holding
+// the frame's top border in view while the row sits near the top and its
+// bottom border while the row sits near the bottom. Without the bottom rule a
+// section's lower border is orphaned one line below the window when the
+// selection reaches the section's last row (the reported cut-off frame).
+func sectionScroll(selTop, selLine, selBottom, offset, body, n int) int {
+	offset = scrollOffset(selLine, offset, body, n)
+	// Keep the selected section's top border (its name and column headers)
+	// in view while it fits with the selected row.
+	if selLine-selTop < body {
+		offset = min(offset, selTop)
+	}
+	// And its bottom border while that fits with the row.
+	if selBottom-selLine < body {
+		offset = max(offset, selBottom-body+1)
+	}
+	return offset
+}
+
 func (m *model) pageView() string {
 	l := m.layout()
 	entries := m.entries()
@@ -415,15 +435,19 @@ func (m *model) pageView() string {
 	links := linked(selRef, m.pageLinks())
 
 	// Every shown section in its frame, remembering where the selected row
-	// is. The frame's left border points at the selected row and lights a
-	// bulb by every row linked to it (not by sub-rows: their row has it).
-	inner := m.width - 2
-	bulb := m.pulse()
+	// is. The frame is open: only a top rule (name + lower-case headers + ─ +
+	// ┐) and a bottom rule (─ + commands + status + ┘) bracket the plain rows.
+	// A section the cursor is not in draws dim and its bottom rule dissolves.
+	inner := m.width // the frame has no side borders: rows use the full width
 	var lines []string
-	selLine, selTop := 0, 0 // the selected row's line, and its section's top border
+	selLine, selTop, selBottom := 0, 0, 0 // the selected row, and its section's top and bottom borders
 	for _, k := range m.sections() {
 		rows := m.rows(k)
+		sel := k.Name() == selName
 		c := frameStyle(k.Name())
+		if !sel {
+			c = frameStyleDim(k.Name())
+		}
 		top := len(lines)
 		var labels []label
 		var body []string
@@ -434,44 +458,36 @@ func (m *model) pageView() string {
 			}
 			body = []string{dim.Render(" " + empty)}
 		} else {
-			sel := ""
-			if k.Name() == selName {
-				sel, selTop = selKey, top
+			if sel {
+				selTop = top
 				if i := slices.Index(keys(rows), selKey); i >= 0 {
 					selLine = top + 1 + i
 				}
 			}
-			labels, body = table{cols: m.sortCols(k), rows: rows, number: true, linked: links}.framed(sel, inner)
+			rowSel := ""
+			if sel {
+				rowSel = selKey
+			}
+			labels, body = table{cols: m.sortCols(k), rows: rows, number: true, linked: links}.framed(rowSel, inner)
 		}
 		lines = append(lines, frameTop(c, k.Name(), labels, m.width))
-		for i, line := range body {
-			left := c.Render("│")
-			if i < len(rows) {
-				switch r := rows[i]; {
-				case k.Name() == selName && r.Key == selKey:
-					left = railCursorStyle.Render(railCursor)
-				case r.Sub == "" && links[r.Ref]:
-					left = bulb
-				}
-			}
-			lines = append(lines, frameRow(c, left, line, m.width))
+		for _, line := range body {
+			lines = append(lines, frameRow(line, m.width))
 		}
 		var cmds []string
-		if k.Name() == selName && len(rows) > 0 {
+		if sel && len(rows) > 0 {
 			cmds = m.commandItems()
 		}
-		lines = append(lines, frameBottom(c, cmds, m.sectionStatus(k), m.width))
+		lines = append(lines, frameBottom(c, cmds, m.sectionStatus(k), m.width, !sel, m.dissolveSeed(k.Name(), selName)))
+		if sel {
+			selBottom = len(lines) - 1 // this section's bottom border
+		}
 	}
 	if len(lines) == 0 {
 		last := keyLabel(sectionKey(min(len(m.kinds), 12) - 1))
 		lines = append(lines, dim.Render("  all resources hidden: press F1–"+last+" to show them"))
 	}
-	m.page.offset = scrollOffset(selLine, m.page.offset, l.body, len(lines))
-	// Keep the selected section's top border (its name and column headers)
-	// in view while it fits with the selected row.
-	if selLine-selTop < l.body {
-		m.page.offset = min(m.page.offset, selTop)
-	}
+	m.page.offset = sectionScroll(selTop, selLine, selBottom, m.page.offset, l.body, len(lines))
 
 	var b strings.Builder
 	b.WriteString(m.headerView() + "\n")
@@ -497,9 +513,30 @@ func (m *model) pageView() string {
 	return b.String()
 }
 
+// dissolveSeed is the seed a section's idle bottom rule dissolves with. Every
+// section keeps one and keeps it stable, so only the section the cursor just
+// left gets a fresh pattern — the others hold theirs across a switch.
+func (m *model) dissolveSeed(kind, selName string) uint64 {
+	if m.dissolves == nil {
+		m.dissolves = map[string]uint64{}
+	}
+	if m.selSection != selName {
+		if old := m.selSection; old != "" {
+			m.dissolveTick++ // the one being left redraws; the rest keep their seed
+			m.dissolves[old] = frameSeed(old, m.dissolveTick)
+		}
+		m.selSection = selName
+	}
+	if s, ok := m.dissolves[kind]; ok {
+		return s
+	}
+	s := frameSeed(kind, 0)
+	m.dissolves[kind] = s
+	return s
+}
+
 // pulse is a dot that breathes once per metrics refresh: brightest the moment
 // fresh metrics arrive, darkest halfway to the next refresh.
-// It is also the bulb on the rail by every row linked to the selected one.
 func (m *model) pulse() string {
 	period := m.info.Refresh.Seconds()
 	since := time.Since(m.pulseAt).Seconds()

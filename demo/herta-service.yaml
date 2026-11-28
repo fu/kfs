@@ -1,0 +1,15 @@
+# Headless: the StatefulSet's own service (CLUSTER-IP None in kfs).
+apiVersion: v1
+kind: Service
+metadata:
+  name: bier-und-schnaps-ein-euro-also-jeweils
+  labels:
+    app.kubernetes.io/name: eckkneipe
+spec:
+  clusterIP: None
+  selector:
+    app.kubernetes.io/name: eckkneipe
+  ports:
+    - name: redis
+      port: 6379
+      targetPort: redis

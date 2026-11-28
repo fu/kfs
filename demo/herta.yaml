@@ -1,0 +1,63 @@
+# The second pod: a StatefulSet (no ReplicaSet), so the page has one
+# Deployment with one ReplicaSet and two pods. Its volume claim template
+# brings a PersistentVolumeClaim and, with a dynamic provisioner (k3s's
+# local-path, kind's standard), a PersistentVolume.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: eckkneipe
+  labels:
+    app.kubernetes.io/name: eckkneipe
+    app.kubernetes.io/instance: tresen
+spec:
+  serviceName: eckkneipe
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: eckkneipe
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: eckkneipe
+        app.kubernetes.io/instance: tresen
+    spec:
+      containers:
+        - name: redis
+          image: redis:7.4-alpine
+          args: ["/etc/redis/redis.conf", "--requirepass", "$(REDIS_PASSWORD)"]
+          command: ["redis-server"]
+          env:
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: amazonenkoenigin
+                  key: password
+          ports:
+            - name: redis
+              containerPort: 6379
+          readinessProbe:
+            tcpSocket:
+              port: redis
+            periodSeconds: 5
+          volumeMounts:
+            - name: podcast-data
+              mountPath: /data
+            - name: tresen
+              mountPath: /etc/redis
+          resources:
+            requests: { cpu: 20m, memory: 32Mi }
+            limits: { cpu: 200m, memory: 96Mi }
+      volumes:
+        - name: tresen
+          configMap:
+            name: tresen
+  volumeClaimTemplates:
+    - metadata:
+        name: podcast-data
+        labels:
+          app.kubernetes.io/name: eckkneipe
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 1Gi

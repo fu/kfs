@@ -282,6 +282,35 @@ func TestPreflightUpgradesAndSaves(t *testing.T) {
 	}
 }
 
+// Version 5 makes delete general: ctrl+d lands on "*" (every kind) and the
+// pods-only binding goes, without touching a key the user chose.
+func TestUpgradeGeneralDelete(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config.yaml")
+	os.WriteFile(path, []byte(`version: 4
+commands:
+  "*": {describe: enter, copy: y}
+  pods: {logs: l, shell: s, forward: f, delete: ctrl+d}
+`), 0o644)
+	c, _ := Load(path)
+	if got := strings.Join(c.CommandKeys("*", "delete"), " "); got != "ctrl+d" {
+		t.Errorf(`"*" delete: %q, want ctrl+d`, got)
+	}
+	if _, ok := c.Commands["pods"]["delete"]; ok {
+		t.Errorf("pods keeps its own delete: %v", c.Commands["pods"])
+	}
+	// A row of any kind resolves delete through "*"; pods included.
+	if got := strings.Join(c.CommandKeys("pods", "delete"), " "); got != "ctrl+d" {
+		t.Errorf("pods delete: %q, want ctrl+d", got)
+	}
+
+	// A key the user picked stays put.
+	os.WriteFile(path, []byte("version: 4\ncommands:\n  \"*\": {delete: x}\n"), 0o644)
+	c, _ = Load(path)
+	if got := strings.Join(c.CommandKeys("*", "delete"), " "); got != "x" {
+		t.Errorf(`user's delete key: %q, want x`, got)
+	}
+}
+
 func TestNewerFileIsNeverOverwritten(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "config.yaml")
 	newer := "version: 99\nsections:\n  hidden: [pods]\nsomethingNew: true\n"

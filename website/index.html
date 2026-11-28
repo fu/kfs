@@ -65,7 +65,7 @@ _/     .      \/     /   \      \
             <div><dt>One page, live</dt><dd>Pick a namespace, optionally a label filter. No sub commands, no screens to remember.</dd></div>
             <div><dt>The why, not just the state</dt><dd>When an Argo CD or Flux app is not green, kfs looks at what it manages and says which workload is failing and why.</dd></div>
             <div><dt>A memory</dt><dd>The change log starts with the events Kubernetes still keeps, so you see what happened before you looked.</dd></div>
-            <div><dt>Hands on</dt><dd>Logs, shell, port-forward, describe and yaml on the selected row.</dd></div>
+            <div><dt>Hands on</dt><dd>Logs, shell, port-forward, describe and yaml on the selected row &mdash; and delete it with <code>ctrl+d</code>.</dd></div>
             <div><dt>Careful with secrets</dt><dd>Values are never kept in the list and only shown when you ask.</dd></div>
             <div><dt>kubectl at heart</dt><dd>Same libraries, same flags: <code>-n</code>, <code>--context</code>, <code>--kubeconfig</code>, exec auth plugins.</dd></div>
           </dl>
@@ -124,6 +124,7 @@ _/     .      \/     /   \      \
 [`]                sort it by the next column
 [enter]            describe the row
 [y]                copy its name
+[ctrl+d]           delete it
 [l] [s] [f]        logs, shell, port-forward
 [q] [a]            scroll the change log
 [+] [-]            move the divider

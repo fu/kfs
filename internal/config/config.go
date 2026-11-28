@@ -29,7 +29,8 @@ import (
 //	3  colors move to theme.yaml; keys like k9s: describe on enter, pods
 //	   shell s, forward f, logs l only, secrets open x
 //	4  secrets: open is now extract (values shown straight away)
-const Version = 4
+//	5  delete is general ("*"): ctrl+d deletes any kind, not just pods
+const Version = 5
 
 // upgrades bring a file from one version to the next: upgrades[0] takes a
 // version 1 file to 2. Each changes only what the user has not set.
@@ -43,6 +44,18 @@ var upgrades = []func(c *Config){
 		c.rebind("pods", "forward", "w", "f")
 	},
 	func(c *Config) { c.rename("secrets", "open", "extract") },
+	func(c *Config) {
+		c.offerCommand("*", "delete", "ctrl+d")
+		c.dropCommand("pods", "delete") // now general, on the "*" binding
+	},
+}
+
+// dropCommand removes a section's command, if the file has it (used when a
+// command becomes general and its old per-section binding is no longer used).
+func (c *Config) dropCommand(section, command string) {
+	if cmds := c.Commands[section]; cmds != nil {
+		delete(cmds, command)
+	}
 }
 
 // rename gives a section's command its new name, on the same keys.

@@ -1,0 +1,32 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: wenzel-r-r-skowronek
+  labels:
+    app.kubernetes.io/name: das-asoziale-netzwerk
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: das-asoziale-netzwerk
+  ports:
+    - name: die-wunderhure
+      port: 80
+      targetPort: http
+    - name: die-wunderhure-wundert-sich
+      port: 81
+      targetPort: http
+    - name: die-wunden-der-wunderhure
+      port: 82
+      targetPort: http
+    - name: die-wunderhure-in-wuppertal
+      port: 83
+      targetPort: http
+    - name: der-lude-der-wunderhure
+      port: 84
+      targetPort: http
+    - name: die-hochzeit-der-wunderhure
+      port: 85
+      targetPort: http
+    - name: die-sieben-weltwunderhuren
+      port: 86
+      targetPort: http

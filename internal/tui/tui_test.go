@@ -188,10 +188,12 @@ func TestCommandsComeFromTheConfig(t *testing.T) {
 			hints = append(hints, a.hint)
 		}
 	}
-	if got := strings.Join(keys, " "); got != "l s f ctrl+d enter y" {
+	// own (pods) first, then the general commands ("*"): describe (enter, no
+	// hint), copy, delete. yaml has no default binding, so it is absent.
+	if got := strings.Join(keys, " "); got != "l s f enter y ctrl+d" {
 		t.Errorf("keys %q", got)
 	}
-	if got := strings.Join(hints, " "); got != "[l]ogs [s]hell [f]orward [ctrl+d] delete cop[y]" { // describe on enter: no hint
+	if got := strings.Join(hints, " "); got != "[l]ogs [s]hell [f]orward cop[y] [ctrl+d] delete" {
 		t.Errorf("hints %q", got)
 	}
 
@@ -202,8 +204,45 @@ func TestCommandsComeFromTheConfig(t *testing.T) {
 	for _, a := range m.actions() {
 		hints = append(hints, a.hint)
 	}
-	if got := strings.Join(hints, " "); got != "previ[o]us-logs [x] shell  cop[y]" {
+	if got := strings.Join(hints, " "); got != "previ[o]us-logs [x] shell  cop[y] [ctrl+d] delete" { // describe on enter: empty hint
 		t.Errorf("remapped hints %q", got)
+	}
+}
+
+func TestMenuShowsDelete(t *testing.T) {
+	m := &model{}
+	m.page.cfg = config.Default()
+	items := m.scopeItems()
+	// The scopes (contexts, namespaces, filter) come first, then delete.
+	if len(items) != 4 {
+		t.Fatalf("menu items %d, want 4", len(items))
+	}
+	if got := ansi.Strip(items[len(items)-1]); got != "ctrl+d delete" {
+		t.Errorf("last menu item %q, want %q", got, "ctrl+d delete")
+	}
+	// The label follows the general ("*") binding when it is rebound.
+	m.page.cfg.Commands["*"]["delete"] = "x"
+	if got := ansi.Strip(m.scopeItems()[len(m.scopeItems())-1]); got != "x delete" {
+		t.Errorf("rebound menu label %q, want %q", got, "x delete")
+	}
+}
+
+// TestSectionScrollKeepsFrameEdges: the selection reaching a section's edge
+// keeps that frame's border in view (the bottom-border cut-off was the bug).
+func TestSectionScrollKeepsFrameEdges(t *testing.T) {
+	// One section: top border at line 0, five rows at 1–5, bottom at 6 (n=7).
+	const top, selBottom, n, body = 0, 6, 7, 5
+	// On the last row, the bottom border must be the window's last line.
+	if off := sectionScroll(top, 5, selBottom, 0, body, n); off+body-1 != selBottom {
+		t.Errorf("last row: offset %d cuts the frame (%d..%d, want it to end at %d)", off, off, off+body-1, selBottom)
+	}
+	// On the first row, the top border stays in view.
+	if off := sectionScroll(top, 1, selBottom, 2, body, n); off > top {
+		t.Errorf("first row: offset %d scrolls the top border off (want <= %d)", off, top)
+	}
+	// A section shorter than the window is shown whole from its top.
+	if off := sectionScroll(0, 1, 2, 0, 5, 3); off != 0 {
+		t.Errorf("fitting section: offset %d, want 0", off)
 	}
 }
 
@@ -377,8 +416,8 @@ func TestScrollingUpShowsTheSectionTitle(t *testing.T) {
 		m.moveSelection(-1)
 		m.View()
 	}
-	if out := plainText(m.View()); !strings.Contains(out, "┌┐ pods ┌") {
-		t.Errorf("the title and header are scrolled off:\n%s", out)
+	if out := plainText(m.View()); !strings.Contains(out, "── pods") {
+		t.Errorf("the title and its rule are scrolled off:\n%s", out)
 	}
 }
 
@@ -393,8 +432,9 @@ func TestHeaderWraps(t *testing.T) {
 		t.Fatalf("at 50 columns the sections line should wrap, got %d header lines", n)
 	}
 	out := plainText(m.View())
-	if !strings.HasPrefix(out, "┌┐ kfs ┌┐ctx: ") {
-		t.Errorf("the header is a frame with kfs and the context in its top border:\n%s", out)
+	first := strings.TrimLeft(strings.SplitN(out, "\n", 2)[0], " ")
+	if !strings.Contains(first, "kfs") || !strings.Contains(first, "ctx:") || !strings.HasSuffix(first, "┐") {
+		t.Errorf("the header opens with kfs and the context in its top border:\n%s", out)
 	}
 	words := strings.Join(strings.Fields(out), " ")
 	for _, n := range []string{"F1 gitops", "F6 ingressroutes", "1 contexts"} {

@@ -5,7 +5,7 @@
 # comments do not survive there. Edit it while kfs is not running.
 
 # The file format. kfs upgrades older files and never overwrites a newer one.
-version: 4
+version: 5
 
 # The order of the sections, top to bottom (and in the menu). Sections not
 # listed follow in this order.
@@ -78,19 +78,20 @@ status:
 # sort the selected row's resource by its columns,
 # q a + -, j k, Q, esc) win over commands. Available:
 #   every section:  describe (kubectl describe), yaml (kubectl get -o yaml,
-#                   secret values masked), copy (the name to the clipboard)
-#   pods:           logs, previous-logs (kubectl logs -p), shell, forward,
-#                   delete
+#                   secret values masked), copy (the name to the clipboard),
+#                   delete (kubectl delete; destructive, any kind — also in
+#                   the menu at the top)
+#   pods:           logs, previous-logs (kubectl logs -p), shell, forward
 #   secrets:        extract (the decoded values)
 commands:
   "*":
     describe: enter
     copy: y
+    delete: ctrl+d
   pods:
     logs: l
     shell: s
     forward: f
-    delete: ctrl+d
   secrets:
     extract: x
 

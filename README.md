@@ -59,7 +59,8 @@ apps above it (PARENT).
   `svc`, …). At start it shows the events Kubernetes still keeps.
 - **Header:** a frame with the context, namespace and filter in its top
   border, the resources by their F-keys inside (dim while hidden), and the
-  scopes (`1` contexts, `2` namespaces, `3` filter) in its bottom border.
+  scopes (`1` contexts, `2` namespaces, `3` filter) and the general delete
+  (`ctrl+d`) in its bottom border.
 - **Frames:** each resource sits in a frame in its own color (btop style):
   its name and column headers in the top border, its status (lights,
   counts, hidden rows) at the bottom right. The arrow on the left border marks
@@ -94,11 +95,14 @@ Commands on the selected row (defaults; rebind them in the config):
 | — | pods | previous-logs (`-p`) |
 | `s` | pods | shell (`bash`, else `sh`) |
 | `f` | pods | port-forward (again: stop) |
-| `ctrl+d` | pods | delete |
 | `x` | secrets | extract: the decoded values |
+| `ctrl+d` | all | delete the selected object (`kubectl delete`; destructive) |
 
-Commands every row has (copy, sort) are lit in `key-global`, the resource's
-own (logs, shell, …) in `key-command`.
+`ctrl+d` deletes whatever row is selected, whatever its kind, and is listed in
+the menu bar at the top next to `filter`.
+
+Commands every row has (describe, copy, delete, sort) are lit in `key-global`,
+the resource's own (logs, shell, …) in `key-command`.
 
 kfs does not capture the mouse, so you can select and copy text with your terminal as usual.
 

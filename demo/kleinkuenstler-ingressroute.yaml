@@ -1,0 +1,23 @@
+# Traefik IngressRoute (k3s / k3d ship Traefik). On a cluster without the
+# Traefik CRDs, drop this file from kustomization.yaml; kfs then hides the
+# section.
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: es-steigt-hier-besser-jmd-aus
+  labels:
+    app.kubernetes.io/name: das-asoziale-netzwerk
+spec:
+  entryPoints:
+    - web
+  routes:
+    - match: Host(`das-asoziale-netzwerk.localhost`)
+      kind: Rule
+      services:
+        - name: das-asoziale-netzwerk
+          port: 80
+    - match: Host(`das-asoziale-netzwerk.localhost`) && PathPrefix(`/health`)
+      kind: Rule
+      services:
+        - name: das-asoziale-netzwerk
+          port: 80

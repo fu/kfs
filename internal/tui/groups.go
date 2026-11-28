@@ -8,28 +8,27 @@ import (
 	"github.com/charmbracelet/lipgloss"
 )
 
-// The header is a frame like the resources', in the theme's frame-color-kfs:
-// what is watched in its top border, inside the resources by their keys,
-// each a chip with its name after it (wrapped when they do not fit), and
-// the scopes in its bottom border, like the commands at the bottom of the
-// selected row's frame (commandItems). The footer has the keys that work
-// the TUI itself:
+// The header is a closed box (┌ ┐ └ ┘ │) at column 0, in the theme's
+// frame-color-kfs: what is watched in its top border, inside the resources by
+// their keys (each a chip with its name after it, wrapped when they do not fit),
+// and the scopes in its bottom border. The footer has the keys that work the TUI
+// itself. The header never dims and never dissolves:
 //
-//	┌┐ kfs ┌┐ctx: dev┌┐ns: shop┌┐filter: none┌──────────┐● watching┌┐   statusLine
-//	│ F1 gitops  F2 deployments  …  F10 secrets                      │   keyLines
-//	└┘ 1 contexts  2 namespaces  3 filter └───────────────────────────┘   scopeItems
-//	    … resources, change log …
-//	    the TUI's own keys                                               footer
+//	┌ kfs ── ctx: dev ── ns: shop ── filter: none ──────── ● watching ┐  statusLine
+//	│ F1 gitops  F2 deployments  …  F10 secrets                       │  keyLines
+//	└ 1 contexts  2 namespaces  3 filter  ctrl+d delete ─────────────┘  scopeItems
+//	       … resources, change log …
+//	       the TUI's own keys                                             footer
 
 const footerLines = 1
 
 func (m *model) header() []string {
-	c := frameStyle("kfs")
+	c := frameStyle("kfs") // the header never dims and never dissolves
 	out := []string{m.statusLine()}
 	for _, l := range m.keyLines() {
-		out = append(out, frameRow(c, c.Render("│"), l, m.width))
+		out = append(out, boxRow(c, l, m.width))
 	}
-	return append(out, frameBottom(c, m.scopeItems(), nil, m.width))
+	return append(out, boxBottom(c, m.scopeItems(), m.width))
 }
 
 func (m *model) headerView() string { return strings.Join(m.header(), "\n") }
@@ -37,23 +36,42 @@ func (m *model) headerView() string { return strings.Join(m.header(), "\n") }
 // headerLines is how many lines the header takes at the current width.
 func (m *model) headerLines() int { return len(m.header()) }
 
-// frameBar is a top border with items in notches: left ones from the left,
-// right ones at the right end (dropped first when it does not fit).
+// frameBar is the header's top border, a closed box: ┌ at column 0, the left
+// items (separated by ──), ─ filling to the right items, and ┐ at the end.
 func frameBar(c lipgloss.Style, left, right []string, width int) string {
-	notches := func(items []string) string {
-		var b strings.Builder
-		for _, it := range items {
-			b.WriteString(c.Render("┐") + it + c.Render("┌"))
-		}
-		return b.String()
+	if width < 2 {
+		return ""
 	}
-	l := c.Render("┌") + notches(left)
-	r := notches(right) + c.Render("┐")
-	if gap := width - lipgloss.Width(l) - lipgloss.Width(r); gap >= 0 {
-		return l + c.Render(strings.Repeat("─", gap)) + r
+	l := " " + strings.Join(left, c.Render(" ── "))
+	r := strings.Join(right, c.Render(" ── ")) + " "
+	if lipgloss.Width(l)+lipgloss.Width(r)+2 > width-2 {
+		r = "" // no room for both: keep the left, drop the right
 	}
-	l = clip(l, max(0, width-1))
-	return l + c.Render(strings.Repeat("─", max(0, width-1-lipgloss.Width(l)))+"┐")
+	fill := width - 2 - lipgloss.Width(l) - lipgloss.Width(r)
+	if fill < 2 {
+		return c.Render("┌") + clip(l, width-2) + c.Render("┐")
+	}
+	return c.Render("┌") + l + " " + c.Render(strings.Repeat("─", fill-2)) + " " + r + c.Render("┐")
+}
+
+// boxRow is a line inside the header's closed box: │ at each end, the text
+// between padded to the inside width.
+func boxRow(c lipgloss.Style, text string, width int) string {
+	inner := max(0, width-2)
+	line := clip(text, inner)
+	return c.Render("│") + line + strings.Repeat(" ", max(0, inner-lipgloss.Width(line))) + c.Render("│")
+}
+
+// boxBottom is the header's bottom border: └ at column 0, the items (the
+// scopes) after it, ─ filling the rest, and ┘ at the end.
+func boxBottom(c lipgloss.Style, items []string, width int) string {
+	if width < 2 {
+		return ""
+	}
+	inner := width - 2
+	l := " " + strings.Join(items, "  ") + " "
+	l = clip(l, inner)
+	return c.Render("└") + l + c.Render(strings.Repeat("─", max(0, inner-lipgloss.Width(l)))) + c.Render("┘")
 }
 
 // part is one entry of a header line and what separates it from the one
@@ -118,7 +136,8 @@ func (m *model) keyLines() []string {
 }
 
 // scopeItems are the scopes for the header's bottom border, their keys lit,
-// the open one on the menu ground.
+// the open one on the menu ground, followed by the general delete (which
+// works on whatever row is selected, on any kind).
 func (m *model) scopeItems() []string {
 	open := ""
 	if p, ok := m.top().(*pickerScreen); ok {
@@ -132,7 +151,17 @@ func (m *model) scopeItems() []string {
 		}
 		out = append(out, marked(commandHint(s.name, s.key), st, globalKey))
 	}
-	return out
+	return append(out, marked(commandHint("delete", m.deleteKey()), plain, globalKey))
+}
+
+// deleteKey is the key the general delete is bound to, for the menu label.
+// It reads the every-section ("*") binding, the one every kind shares; the
+// default is ctrl+d.
+func (m *model) deleteKey() string {
+	if ks := m.page.cfg.CommandKeys("*", "delete"); len(ks) > 0 {
+		return ks[0]
+	}
+	return "ctrl+d"
 }
 
 // ---- footer: the TUI's own keys --------------------------------------------------

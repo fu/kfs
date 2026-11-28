@@ -14,7 +14,7 @@ import (
 
 // Set from the theme (theme.yaml).
 var (
-	header, dim, struck                                        lipgloss.Style
+	header, dim, struck, colHeader, command                    lipgloss.Style
 	badge, green, yellow, amber, red, cyan, flash, menu, index lipgloss.Style
 	selectedBG, linkedBG, globalKey, commandKey, pulseColor    lipgloss.Color
 	chipGround                                                 lipgloss.Color
@@ -31,6 +31,8 @@ func setPalette(t config.Theme) {
 	globalKey, commandKey = col(t.KeyGlobal), col(t.KeyCommand)
 	header = fg(t.TextHeading).Bold(true)
 	dim = fg(t.TextDim)
+	colHeader = lipgloss.NewStyle().Foreground(shade(t.TextHeading, 0.78)).Bold(true)
+	command = fg(t.TextDim)
 	struck = dim.Strikethrough(true)
 	onColor := col(t.TextOnColor)
 	badge = lipgloss.NewStyle().Bold(true).Foreground(onColor).Background(col(t.Badge)).Padding(0, 1)
@@ -49,6 +51,12 @@ var theme config.Theme
 // frameStyle is the color of a section's frame.
 func frameStyle(section string) lipgloss.Style {
 	return lipgloss.NewStyle().Foreground(lipgloss.Color(theme.FrameColor(section)))
+}
+
+// frameStyleDim is a non-selected section's frame: the same color, half as
+// bright, so the frame recedes until its row is chosen.
+func frameStyleDim(section string) lipgloss.Style {
+	return lipgloss.NewStyle().Foreground(shade(theme.FrameColor(section), 0.5))
 }
 
 // shade is color c ("#rrggbb") at f of its brightness (0–1); other colors
