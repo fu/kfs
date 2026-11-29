@@ -2,9 +2,7 @@
 #
 #   kubectl apply -k demo
 #
-# Names are placeholders (web, db, app, sidecar …) until there is a theme;
-# rename them here and in the files below. Flux can point a Kustomization at
-# this folder as it is.
+# Flux can point a Kustomization at this folder as it is.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
@@ -25,10 +23,3 @@ resources:
   - herta-configmap.yaml
   - herta.yaml
   - herta-service.yaml
-  # - web-config.yaml
-  # - web.yaml
-  # - web-service.yaml
-  # - web-ingressroute.yaml
-  # - db-config.yaml
-  # - db.yaml
-  # - db-service.yaml

@@ -50,9 +50,9 @@ Commands, hidden resources and the last namespaces are kept in
 ~/.config/kfs/config.yaml, the colors in ~/.config/kfs/theme.yaml.
 
 Examples:
-  kfs                       # the current namespace
-  kfs -n shop -l app=web    # one app in namespace shop
-  kfs -n shop --once        # print the resources once and exit`,
+  kfs                                           # the current namespace
+  kfs -n das-asoziale-netzwerk -l app=mu-kling  # one app in namespace das-asoziale-netzwerk
+  kfs -n das-asoziale-netzwerk --once           # print the resources once and exit`,
 		Args:         cobra.NoArgs,
 		SilenceUsage: true,
 		Version:      version,
@@ -61,7 +61,7 @@ Examples:
 		},
 	}
 	configFlags.AddFlags(root.Flags())
-	root.Flags().StringVarP(&o.selector, "selector", "l", "", "Label selector to narrow everything to one app (e.g. app=web)")
+	root.Flags().StringVarP(&o.selector, "selector", "l", "", "Label selector to narrow everything to one app (e.g. app=mu-kling)")
 	root.Flags().DurationVar(&o.refresh, "refresh", 5*time.Second, "Metrics refresh interval")
 	root.Flags().BoolVar(&o.once, "once", false, "Print the resources once and exit (default when stdout is not a terminal)")
 	root.Flags().StringVar(&o.config, "config", config.Path(), "kfs config file (commands, hidden resources, last namespaces); theme.yaml next to it")

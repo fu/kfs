@@ -4,7 +4,7 @@ kind: ConfigMap
 metadata:
   name: elf-freunde-muesst-ihr-sein
   labels:
-    app.kubernetes.io/name: web
+    app.kubernetes.io/name: das-asoziale-netzwerk
 data:
   index.html: |
     <!doctype html>
@@ -19,7 +19,7 @@ kind: ConfigMap
 metadata:
   name: das-boot-ist-voll--noah-sohn-des-lamech
   labels:
-    app.kubernetes.io/name: web
+    app.kubernetes.io/name: das-asoziale-netzwerk
 data:
   NAME: Noah
   GREETING: Das Boot ist voll

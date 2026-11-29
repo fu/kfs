@@ -14,10 +14,10 @@ spec:
     - match: Host(`das-asoziale-netzwerk.localhost`)
       kind: Rule
       services:
-        - name: das-asoziale-netzwerk
+        - name: wenzel-r-r-skowronek
           port: 80
     - match: Host(`das-asoziale-netzwerk.localhost`) && PathPrefix(`/health`)
       kind: Rule
       services:
-        - name: das-asoziale-netzwerk
+        - name: wenzel-r-r-skowronek
           port: 80

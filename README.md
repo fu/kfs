@@ -26,11 +26,11 @@ The install script takes `KFS_VERSION=v0.5.2` and `KFS_INSTALL_DIR=…`.
 ## Usage
 
 ```bash
-kfs                         # the current namespace
+kfs                                          # the current namespace
 kfs -n das-asoziale-netzwerk                 # namespace das-asoziale-netzwerk
-kfs -n das-asoziale-netzwerk -l app=web      # only one app in it
+kfs -n das-asoziale-netzwerk -l app=mu-kling # only one app in it
 kfs -n das-asoziale-netzwerk --once          # print the resources once and exit
-kfs --refresh 2s            # metrics poll interval (default 5s)
+kfs --refresh 2s                             # metrics poll interval (default 5s)
 ```
 
 ## The page

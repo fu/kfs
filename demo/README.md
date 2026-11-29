@@ -1,17 +1,16 @@
 # kfs demo
 
-A namespace to record kfs in: `shop`, with a bit of everything kfs shows.
+A namespace to record kfs in: `das-asoziale-netzwerk`, with a bit of everything
+kfs shows.
 
 | kind | what | shows in kfs |
 |---|---|---|
-| Deployment `web` | 1 replica, two containers: `app` (nginx) and `sidecar` (polls the app, logs every 3 s) | deployments, its ReplicaSet, a pod with a container sub-row, logs of either container |
-| StatefulSet `db` | 1 replica, redis with a 1 Gi volume claim | the second pod, claims and volumes |
-| Services `web`, `db` | ClusterIP and headless | services, linked to their pods (and on to the Deployment) |
-| IngressRoute `web` | Traefik, `shop.localhost` | ingressroutes, linked to the web service |
-| ConfigMaps `web-html`, `web-env`, `db-config` | mounted and read as env | configmaps, linked to the pods using them |
-| Secrets `db-auth`, `web-api` | env and envFrom | secrets (masked), linked to the pods using them |
-
-All names are placeholders until there is a theme.
+| Deployment `das-asoziale-netzwerk` | 1 replica, two containers: `kleinkuenstler` (nginx, serves the page) and `kaenguru` (polls the app, logs every 3 s) | deployments, its ReplicaSet, a pod with a container sub-row, logs of either container |
+| StatefulSet `eckkneipe` | 1 replica, redis with a 1 Gi volume claim | the second pod, claims and volumes |
+| Services `wenzel-r-r-skowronek`, `bier-und-schnaps-ein-euro-also-jeweils` | ClusterIP and headless | services, linked to their pods (and on to the Deployment) |
+| IngressRoute `es-steigt-hier-besser-jmd-aus` | Traefik, `das-asoziale-netzwerk.localhost` | ingressroutes, linked to the service |
+| ConfigMaps `elf-freunde-muesst-ihr-sein`, `das-boot-ist-voll--noah-sohn-des-lamech`, `tresen` | mounted, env and envFrom | configmaps, linked to the pods using them |
+| Secrets `comandante`, `hauptmann`, `amazonenkoenigin` | env and envFrom | secrets (masked), linked to the pods using them |
 
 ## A toy cluster
 
@@ -21,15 +20,15 @@ a storage provisioner (for the claim) and metrics-server (for CPU/MEM).
 ```bash
 k3d cluster create kfs-demo -p "8080:80@loadbalancer"
 kubectl apply -k demo
-kfs -n shop
+kfs -n das-asoziale-netzwerk
 ```
 
-The page is then at http://shop.localhost:8080. With kind or minikube, drop
-`web-ingressroute.yaml` from `kustomization.yaml` unless Traefik is
-installed, and install metrics-server for CPU/MEM.
+The page is then at http://das-asoziale-netzwerk.localhost:8080. With kind or
+minikube, drop `kleinkuenstler-ingressroute.yaml` from `kustomization.yaml`
+unless Traefik is installed, and install metrics-server for CPU/MEM.
 
 Flux: point a Kustomization at this folder (`path: ./demo`), and the gitops
-section shows it as the app deploying `shop`.
+section shows it as the app deploying `das-asoziale-netzwerk`.
 
 ## Scenes
 
