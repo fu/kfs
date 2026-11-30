@@ -328,3 +328,21 @@ func TestNewerFileIsNeverOverwritten(t *testing.T) {
 		t.Errorf("a newer file was overwritten:\n%s", data)
 	}
 }
+
+// Frame characters take any Unicode (literal or escaped), an end set to ""
+// stays empty instead of taking its default, and missing keys are added.
+func TestFrameStyle(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config.yaml")
+	os.WriteFile(FrameStylePath(path), []byte("frame-top: \"\\U0001FB76\"\nframe-corner-top-left: \"╭\"\nframe-header-resource-left: \"\"\n"), 0o644)
+	c, _ := Load(path)
+	g, d := c.FrameStyle, DefaultFrameStyle()
+	if c.FrameStyleErr != nil || g.Top != "\U0001FB76" || g.CornerTopLeft != "╭" || g.HeaderResourceLeft != "" || g.Bottom != d.Bottom {
+		t.Errorf("frame style: %v %+v", c.FrameStyleErr, g)
+	}
+	if data, _ := os.ReadFile(FrameStylePath(path)); !strings.Contains(string(data), "frame-bottom:") {
+		t.Errorf("missing keys not added:\n%s", data)
+	}
+	if c2, _ := Load(path); c2.FrameStyle != c.FrameStyle {
+		t.Errorf("reloaded: %+v", c2.FrameStyle)
+	}
+}

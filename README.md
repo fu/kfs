@@ -79,7 +79,7 @@ apps above it (PARENT).
 |---|---|
 | `1` / `2` / `3` | pick context / namespace / filter (label selector and hidden row states) |
 | `F1` … `F10` | show or hide a resource, in display order (on macOS hold `fn` unless F-keys are standard) |
-| `` ` `` | sort the selected row's resource, column by column |
+| `o` | sort the selected row's resource, column by column |
 | `↑↓` `j k` | move |
 | `tab` / `shift+tab` | next / previous resource |
 | `q` / `a` | scroll the change log |
@@ -141,6 +141,14 @@ covers everything kfs draws:
 
 Colors from an older `config.yaml` move there.
 
+The frame characters are in `frame_style.yaml`, also next to it, written from
+[`frame_style.yaml`](internal/config/frame_style.yaml): the corners
+(`frame-corner-top-left`, `-top-right`, `-bottom-left`, `-bottom-right`), the
+rules and sides (`frame-top`, `frame-bottom`, `frame-left`, `frame-right`),
+one cell each, and the ends round the names in the header
+(`frame-header-left`, `-right`) and round a section's name
+(`frame-header-resource-left`, `-right`). Any Unicode, quoted.
+
 Page keys win over command keys. Older config files are migrated; a file from
 a newer kfs is read but never overwritten.
 
@@ -155,7 +163,7 @@ go test ./...
   change log, `row.go` columns, `status.go`, `commands/`)
 - `internal/tui/`: rendering, the same for every kind. Register a new kind
   in `registry()` in `app.go`.
-- `internal/config/default.yaml`, `theme.yaml`: the defaults. Change them here, not in Go.
+- `internal/config/default.yaml`, `theme.yaml`, `frame_style.yaml`: the defaults. Change them here, not in Go.
 
 Behind a TLS-inspecting proxy on macOS, Go uses only `SSL_CERT_FILE` if it
 is set. Make sure that bundle includes the corporate root CA.

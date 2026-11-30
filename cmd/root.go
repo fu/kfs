@@ -116,6 +116,8 @@ func run(ctx context.Context, o *options) error {
 		info.Notice = "config " + o.config + " is from a newer kfs: read only"
 	case cfg.ThemeErr != nil:
 		info.Notice = "theme: " + cfg.ThemeErr.Error() + " (using default colors)"
+	case cfg.FrameStyleErr != nil:
+		info.Notice = "frame style: " + cfg.FrameStyleErr.Error() + " (using default frames)"
 	}
 	info.Config = cfg
 	// Without -n, come back to the namespace last used in this context.

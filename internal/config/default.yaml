@@ -74,7 +74,7 @@ status:
 # "l enter"). Commands not listed exist but are not offered; "*" is for every
 # section ("pods: {}" offers no pod commands). They are listed at the
 # bottom of the selected row's frame, except those on enter. Page keys
-# (1 2 3 for context, namespace and filter, the resource keys F1-F10, ` to
+# (1 2 3 for context, namespace and filter, the resource keys F1-F10, o to
 # sort the selected row's resource by its columns,
 # q a + -, j k, Q, esc) win over commands. Available:
 #   every section:  describe (kubectl describe), yaml (kubectl get -o yaml,

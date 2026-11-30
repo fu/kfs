@@ -180,9 +180,18 @@ func (m *model) commandItems() []string {
 			}
 		}
 	}
+	// The general delete is in the header's bottom border already; a section
+	// that binds delete to another key still shows it here.
+	del := m.deleteKey()
+	var shown []action
+	for _, a := range every {
+		if a.name != "delete" || a.key != del {
+			shown = append(shown, a)
+		}
+	}
 	add(own, commandKey)
-	add(every, globalKey)
-	return append(out, marked("[`] sort", command, globalKey))
+	add(shown, globalKey)
+	return append(out, marked(commandHint("sort", sortKey), command, globalKey))
 }
 
 // commandHint shows a command with its key: the key's letter in the name
@@ -435,10 +444,11 @@ func (m *model) pageView() string {
 	links := linked(selRef, m.pageLinks())
 
 	// Every shown section in its frame, remembering where the selected row
-	// is. The frame is open: only a top rule (name + lower-case headers + ─ +
-	// ┐) and a bottom rule (─ + commands + status + ┘) bracket the plain rows.
+	// is. The frame is open on the left: a top rule (name + lower-case headers
+	// + ─ + ┐), a right side │ on every row, and a bottom rule (─ + commands +
+	// status + ┘) bracket the plain rows.
 	// A section the cursor is not in draws dim and its bottom rule dissolves.
-	inner := m.width // the frame has no side borders: rows use the full width
+	inner := max(0, m.width-1) // rows stop before the frame's right side
 	var lines []string
 	selLine, selTop, selBottom := 0, 0, 0 // the selected row, and its section's top and bottom borders
 	for _, k := range m.sections() {
@@ -472,7 +482,7 @@ func (m *model) pageView() string {
 		}
 		lines = append(lines, frameTop(c, k.Name(), labels, m.width))
 		for _, line := range body {
-			lines = append(lines, frameRow(line, m.width))
+			lines = append(lines, frameRow(c, line, m.width))
 		}
 		var cmds []string
 		if sel && len(rows) > 0 {

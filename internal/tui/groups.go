@@ -16,7 +16,7 @@ import (
 //
 //	┌ kfs ── ctx: dev ── ns: shop ── filter: none ──────── ● watching ┐  statusLine
 //	│ F1 gitops  F2 deployments  …  F10 secrets                       │  keyLines
-//	└ 1 contexts  2 namespaces  3 filter  ctrl+d delete ─────────────┘  scopeItems
+//	└───────────── 1 contexts  2 namespaces  3 filter  ctrl+d delete ┘  scopeItems
 //	       … resources, change log …
 //	       the TUI's own keys                                             footer
 
@@ -36,22 +36,30 @@ func (m *model) headerView() string { return strings.Join(m.header(), "\n") }
 // headerLines is how many lines the header takes at the current width.
 func (m *model) headerLines() int { return len(m.header()) }
 
-// frameBar is the header's top border, a closed box: ┌ at column 0, the left
-// items (separated by ──), ─ filling to the right items, and ┐ at the end.
+// frameBar is the header's top border, a closed box: the top-left corner at
+// column 0, the left items, the top rule filling to the right items, and the
+// top-right corner at the end. Each item sits between the theme's header ends
+// (frame-header-left/-right), and two rule characters separate them.
 func frameBar(c lipgloss.Style, left, right []string, width int) string {
 	if width < 2 {
 		return ""
 	}
-	l := " " + strings.Join(left, c.Render(" ── "))
-	r := strings.Join(right, c.Render(" ── ")) + " "
+	join := func(items []string) string {
+		var parts []string
+		for _, it := range items {
+			parts = append(parts, c.Render(headerLeft)+it+c.Render(headerRight))
+		}
+		return strings.Join(parts, c.Render(ruleTop+ruleTop))
+	}
+	l, r := join(left), join(right)
 	if lipgloss.Width(l)+lipgloss.Width(r)+2 > width-2 {
 		r = "" // no room for both: keep the left, drop the right
 	}
 	fill := width - 2 - lipgloss.Width(l) - lipgloss.Width(r)
-	if fill < 2 {
-		return c.Render("┌") + clip(l, width-2) + c.Render("┐")
+	if fill < 0 {
+		return c.Render(cornerTL) + clip(l, width-2) + c.Render(cornerTR)
 	}
-	return c.Render("┌") + l + " " + c.Render(strings.Repeat("─", fill-2)) + " " + r + c.Render("┐")
+	return c.Render(cornerTL) + l + c.Render(strings.Repeat(ruleTop, fill)) + r + c.Render(cornerTR)
 }
 
 // boxRow is a line inside the header's closed box: │ at each end, the text
@@ -59,19 +67,19 @@ func frameBar(c lipgloss.Style, left, right []string, width int) string {
 func boxRow(c lipgloss.Style, text string, width int) string {
 	inner := max(0, width-2)
 	line := clip(text, inner)
-	return c.Render("│") + line + strings.Repeat(" ", max(0, inner-lipgloss.Width(line))) + c.Render("│")
+	return c.Render(sideLeft) + line + strings.Repeat(" ", max(0, inner-lipgloss.Width(line))) + c.Render(sideRight)
 }
 
-// boxBottom is the header's bottom border: └ at column 0, the items (the
-// scopes) after it, ─ filling the rest, and ┘ at the end.
+// boxBottom is the header's bottom border: └ at column 0, ─ filling to the
+// items (the scopes) at the right, as in a section's bottom border, and ┘ at
+// the end. Items that do not fit are clipped.
 func boxBottom(c lipgloss.Style, items []string, width int) string {
 	if width < 2 {
 		return ""
 	}
 	inner := width - 2
-	l := " " + strings.Join(items, "  ") + " "
-	l = clip(l, inner)
-	return c.Render("└") + l + c.Render(strings.Repeat("─", max(0, inner-lipgloss.Width(l)))) + c.Render("┘")
+	r := clip(" "+strings.Join(items, "  ")+" ", inner)
+	return c.Render(cornerBL) + c.Render(strings.Repeat(ruleBottom, max(0, inner-lipgloss.Width(r)))) + r + c.Render(cornerBR)
 }
 
 // part is one entry of a header line and what separates it from the one

@@ -199,12 +199,12 @@ func TestCommandsComeFromTheConfig(t *testing.T) {
 
 	// Remapped: shell on x (not a letter of shell), previous-logs on p is
 	// not offered by default but can be.
-	m.page.cfg.Commands["pods"] = map[string]string{"shell": "x", "previous-logs": "o"}
+	m.page.cfg.Commands["pods"] = map[string]string{"shell": "x", "previous-logs": "p"}
 	hints = nil
 	for _, a := range m.actions() {
 		hints = append(hints, a.hint)
 	}
-	if got := strings.Join(hints, " "); got != "previ[o]us-logs [x] shell  cop[y] [ctrl+d] delete" { // describe on enter: empty hint
+	if got := strings.Join(hints, " "); got != "[p]revious-logs [x] shell  cop[y] [ctrl+d] delete" { // describe on enter: empty hint
 		t.Errorf("remapped hints %q", got)
 	}
 }
@@ -298,9 +298,9 @@ func TestSortSelectedResource(t *testing.T) {
 	secrets := sortable{toggleResource{name: "secrets"}, row("b")}
 	m := &model{kinds: []resources.Resource{pods, secrets}}
 	m.page.selected = "secrets/b"
-	m.pageKey(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("`")})
+	m.pageKey(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune(sortKey)})
 	if _, ok := m.page.sorts["secrets"]; !ok || len(m.page.sorts) != 1 {
-		t.Fatalf("` sorts only the selected resource, got %v", m.page.sorts)
+		t.Fatalf("sorting sorts only the selected resource, got %v", m.page.sorts)
 	}
 }
 
@@ -416,7 +416,7 @@ func TestScrollingUpShowsTheSectionTitle(t *testing.T) {
 		m.moveSelection(-1)
 		m.View()
 	}
-	if out := plainText(m.View()); !strings.Contains(out, "── pods") {
+	if out := plainText(m.View()); !strings.Contains(out, sectionLead()+"pods") {
 		t.Errorf("the title and its rule are scrolled off:\n%s", out)
 	}
 }
@@ -433,7 +433,7 @@ func TestHeaderWraps(t *testing.T) {
 	}
 	out := plainText(m.View())
 	first := strings.TrimLeft(strings.SplitN(out, "\n", 2)[0], " ")
-	if !strings.Contains(first, "kfs") || !strings.Contains(first, "ctx:") || !strings.HasSuffix(first, "┐") {
+	if !strings.Contains(first, "kfs") || !strings.Contains(first, "ctx:") || !strings.HasSuffix(first, cornerTR) {
 		t.Errorf("the header opens with kfs and the context in its top border:\n%s", out)
 	}
 	words := strings.Join(strings.Fields(out), " ")
@@ -460,6 +460,29 @@ func TestShade(t *testing.T) {
 	} {
 		if got := string(shade(tc.c, tc.f)); got != tc.want {
 			t.Errorf("shade(%s, %v) = %s, want %s", tc.c, tc.f, got, tc.want)
+		}
+	}
+}
+
+// Column headers in a section's top border sit between the header ends, the
+// header text still over its column.
+func TestFrameTopHeaderEnds(t *testing.T) {
+	defer setFrameStyle(config.DefaultFrameStyle())
+	labels := []label{{text: "READY", x: 20}, {text: "STATUS", x: 30}}
+	for _, ends := range [][2]string{{" ", " "}, {"┤", "├"}} {
+		fs := config.DefaultFrameStyle()
+		fs.HeaderLeft, fs.HeaderRight = ends[0], ends[1]
+		setFrameStyle(fs)
+		out := plainText(frameTop(lipgloss.NewStyle(), "pods", labels, 60))
+		for _, l := range labels {
+			want := ends[0] + strings.ToLower(l.text) + ends[1]
+			i := strings.Index(out, want)
+			if i < 0 || lipgloss.Width(out[:i])+lipgloss.Width(ends[0]) != l.x {
+				t.Errorf("ends %q: %q not over column %d:\n%s", ends, want, l.x, out)
+			}
+		}
+		if lipgloss.Width(out) != 60 {
+			t.Errorf("ends %q: width %d:\n%s", ends, lipgloss.Width(out), out)
 		}
 	}
 }

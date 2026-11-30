@@ -100,6 +100,10 @@ type Config struct {
 	// default instead.
 	Theme    Theme `yaml:"-"`
 	ThemeErr error `yaml:"-"`
+	// FrameStyle is frame_style.yaml, next to the file; FrameStyleErr says
+	// why it is the default instead.
+	FrameStyle    FrameStyle `yaml:"-"`
+	FrameStyleErr error      `yaml:"-"`
 
 	path     string
 	readOnly bool // written by a newer kfs: never overwrite it
@@ -129,7 +133,8 @@ func (c *Config) RailWindow() time.Duration {
 	return time.Duration(c.Rail.Minutes) * time.Minute
 }
 
-// Default returns the built-in config (default.yaml, theme.yaml); it is
+// Default returns the built-in config (default.yaml, theme.yaml,
+// frame_style.yaml); it is
 // not saved.
 func Default() *Config {
 	c := &Config{}
@@ -137,6 +142,7 @@ func Default() *Config {
 		panic("config: default.yaml: " + err.Error())
 	}
 	c.Theme = DefaultTheme()
+	c.FrameStyle = DefaultFrameStyle()
 	return c
 }
 
@@ -151,7 +157,7 @@ func Path() string {
 	return filepath.Join(dir, "kfs", "config.yaml")
 }
 
-// Load reads the config at path and the theme next to it. A missing file
+// Load reads the config at path and the theme and frame style next to it. A missing file
 // starts as default.yaml / theme.yaml (and is written, comments and all);
 // keys missing from a file take their defaults. A broken theme leaves the
 // default colors (and ThemeErr).
@@ -173,6 +179,7 @@ func Load(path string) (*Config, error) {
 	upgraded := c.preflight()
 	c.fill(Default())
 	c.Theme, c.ThemeErr = LoadTheme(ThemePath(path), c.Colors)
+	c.FrameStyle, c.FrameStyleErr = LoadFrameStyle(FrameStylePath(path))
 	if c.Colors != nil && c.ThemeErr == nil && !c.readOnly {
 		c.Colors, upgraded = nil, true
 	}

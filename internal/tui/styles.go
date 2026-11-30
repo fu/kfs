@@ -20,7 +20,10 @@ var (
 	chipGround                                                 lipgloss.Color
 )
 
-func init() { setPalette(config.DefaultTheme()) }
+func init() {
+	setPalette(config.DefaultTheme())
+	setFrameStyle(config.DefaultFrameStyle())
+}
 
 // setPalette sets the colors: the defaults, or the theme's.
 func setPalette(t config.Theme) {

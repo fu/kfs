@@ -126,9 +126,10 @@ func Run(ctx context.Context, flags *genericclioptions.ConfigFlags, client *kube
 	// (a terminal that never answers would stall the start for seconds).
 	lipgloss.SetHasDarkBackground(true)
 	if info.Config == nil {
-		info.Config = &config.Config{Theme: config.DefaultTheme()} // nothing to restore, nothing saved
+		info.Config = &config.Config{Theme: config.DefaultTheme(), FrameStyle: config.DefaultFrameStyle()} // nothing to restore, nothing saved
 	}
 	setPalette(info.Config.Theme)
+	setFrameStyle(info.Config.FrameStyle)
 
 	m := &model{ctx: ctx, flags: flags, client: client, info: info, kinds: ordered(info.Config, registry()), started: map[string]bool{}}
 	m.page.cfg = info.Config
@@ -361,4 +362,4 @@ func keyLabel(key string) string {
 }
 
 // sortKey sorts the resource the selected row is in by its next column.
-const sortKey = "`"
+const sortKey = "o"

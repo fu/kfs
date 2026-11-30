@@ -1,0 +1,22 @@
+# kfs frame style — the characters the frames are drawn with, next to
+# config.yaml (the colors are in theme.yaml). kfs writes it on the first
+# start and afterwards only adds keys a newer kfs brings: edit away.
+#
+# Any Unicode, quoted: the character itself or an escape ("╭",
+# "\U0001FB76"). The corners, rules and sides are one cell wide each (a wider
+# one is ignored). The header box uses all of them; a section only the top
+# and bottom rules and the two right corners.
+frame-corner-top-left: "┌"
+frame-corner-top-right: "┐"
+frame-corner-bottom-left: "└"
+frame-corner-bottom-right: "┘"
+frame-top: "─"
+frame-bottom: "⠒" # "─"
+frame-left: "│"
+frame-right: "│"
+# The ends round each name in the header's top border (kfs, ctx, ns, filter,
+# watching) and round a section's name: any text, or "" for none.
+frame-header-left: "⠂"
+frame-header-right: "⠐"
+frame-header-resource-left: "┤"
+frame-header-resource-right: "├"
